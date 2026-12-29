@@ -1,0 +1,6 @@
+{
+  "name": "VYQARIEL",
+  "description": "معرض شخصي فاخر للمقتنيات المنتقاة من الساعات والهواتف والسيارات.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
