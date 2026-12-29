@@ -186,7 +186,9 @@ export function HomeClient() {
               >
                 <span>{t.hero.ctaPrimary}</span>
                 <ArrowIcon
-                  className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-[-3px]"
+                  className={`w-4 h-4 transition-transform duration-300 ${
+                    dir === 'rtl' ? 'group-hover:-translate-x-1' : 'group-hover:translate-x-1'
+                  }`}
                   strokeWidth={1.5}
                 />
               </Link>
@@ -292,7 +294,12 @@ export function HomeClient() {
                     style={{ color: 'var(--gold)' }}
                   >
                     <span>{t.home.browseCategory}</span>
-                    <ArrowIcon className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-[-3px]" strokeWidth={1.5} />
+                    <ArrowIcon
+                      className={`w-3.5 h-3.5 transition-transform duration-300 ${
+                        dir === 'rtl' ? 'group-hover:-translate-x-1' : 'group-hover:translate-x-1'
+                      }`}
+                      strokeWidth={1.5}
+                    />
                   </span>
                 </div>
               </Link>

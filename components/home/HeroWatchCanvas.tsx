@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import { useApp } from '@/components/providers/AppProvider';
 
 // Exact 2D affine basis of the tilted watch dial measured on public/images/hero-patek-dial.jpg (1200x896)
 const DIAL_CENTER = { x: 0.505, y: 0.493 };
@@ -92,6 +93,7 @@ function drawPolygonHand(
 }
 
 export function HeroWatchCanvas() {
+  const { locale } = useApp();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const timeRef = useRef<HTMLSpanElement | null>(null);
 
@@ -106,6 +108,7 @@ export function HeroWatchCanvas() {
     img.src = '/images/hero-patek-dial.jpg';
 
     let rafId = 0;
+    let resizeRafId = 0;
     let width = 0;
     let height = 0;
     let loaded = false;
@@ -115,19 +118,24 @@ export function HeroWatchCanvas() {
       const parent = canvas.parentElement;
       if (!parent) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = parent.clientWidth;
-      height = parent.clientHeight;
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const nextW = parent.clientWidth;
+      const nextH = parent.clientHeight;
+      const bufferW = Math.max(1, Math.floor(nextW * dpr));
+      const bufferH = Math.max(1, Math.floor(nextH * dpr));
+      width = nextW;
+      height = nextH;
+      if (canvas.width !== bufferW || canvas.height !== bufferH) {
+        canvas.width = bufferW;
+        canvas.height = bufferH;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
     };
 
     const drawFrame = (timestamp: number) => {
       if (!loaded || width === 0 || height === 0) return;
 
-      // Very calm, slow breathing macro glide so the watch feels poised and natural
-      const breathe = reduced ? 0 : Math.sin(timestamp * 0.0002);
-      const baseScale = 1.03 + breathe * 0.01;
+      // Keep the dial steadily framed like a studio macro shot
+      const baseScale = 1.02;
       const imgAspect = img.naturalWidth / img.naturalHeight;
       const viewAspect = width / height;
 
@@ -140,8 +148,8 @@ export function HeroWatchCanvas() {
         dh = height * baseScale;
         dw = dh * imgAspect;
       }
-      const dx = (width - dw) / 2 + (reduced ? 0 : Math.sin(timestamp * 0.00016) * 3);
-      const dy = (height - dh) / 2 + (reduced ? 0 : Math.cos(timestamp * 0.00019) * 2);
+      const dx = (width - dw) / 2;
+      const dy = (height - dh) / 2;
 
       ctx.clearRect(0, 0, width, height);
       ctx.drawImage(img, dx, dy, dw, dh);
@@ -296,13 +304,18 @@ export function HeroWatchCanvas() {
     };
 
     const ro = new ResizeObserver(() => {
-      resize();
-      if (reduced) drawFrame(0);
+      if (resizeRafId) window.cancelAnimationFrame(resizeRafId);
+      resizeRafId = window.requestAnimationFrame(() => {
+        resizeRafId = 0;
+        resize();
+        if (reduced) drawFrame(0);
+      });
     });
     if (canvas.parentElement) ro.observe(canvas.parentElement);
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      if (resizeRafId) window.cancelAnimationFrame(resizeRafId);
       ro.disconnect();
     };
   }, []);
@@ -311,16 +324,27 @@ export function HeroWatchCanvas() {
     <div className="relative w-full h-full">
       <canvas
         ref={canvasRef}
-        aria-label="ساعة ميكانيكية فاخرة مرتبطة بالوقت الحقيقي الفعلي"
-        className="w-full h-full block"
+        aria-label={
+          locale === 'ar'
+            ? 'ساعة ميكانيكية مرتبطة بالوقت المحلي الفعلي'
+            : 'Mechanical watch synchronized to live local time'
+        }
+        className="absolute inset-0 w-full h-full block"
       />
-      <span
-        ref={timeRef}
-        dir="ltr"
-        aria-live="off"
-        className="hidden sm:block pointer-events-none absolute top-20 start-6 z-[8] text-[11px] tracking-[0.18em] tabular-nums select-none"
+      <div
+        className="hidden sm:flex items-center gap-2 pointer-events-none absolute top-20 start-6 z-[8] select-none"
         style={{ color: 'rgba(235, 218, 178, 0.72)' }}
-      />
+      >
+        <span className="text-[10px] tracking-[0.1em] opacity-75">
+          {locale === 'ar' ? 'التوقيت المحلي' : 'LOCAL TIME'}
+        </span>
+        <span
+          ref={timeRef}
+          dir="ltr"
+          aria-live="off"
+          className="text-[11px] tracking-[0.16em] tabular-nums"
+        />
+      </div>
     </div>
   );
 }

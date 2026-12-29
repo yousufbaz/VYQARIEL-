@@ -2,31 +2,12 @@
 
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import { getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
-// CRITICAL: Always pass firestoreDatabaseId explicitly for Enterprise Edition databases.
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
-
-let connectionTested = false;
-
-export async function testConnection() {
-  if (connectionTested) return;
-  connectionTested = true;
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
-    if (error instanceof Error && error.message.toLowerCase().includes('client is offline')) {
-      console.error('Please check your Firebase configuration: client is offline.');
-    }
-  }
-}
-
-if (typeof window !== 'undefined') {
-  void testConnection();
-}

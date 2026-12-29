@@ -36,7 +36,7 @@ export function ItemEditorModal({ item, categories, onClose, onSaved }: ItemEdit
 
   const [titleAr, setTitleAr] = useState(item?.titleAr || '');
   const [titleEn, setTitleEn] = useState(item?.titleEn || '');
-  const [categoryId, setCategoryId] = useState(item?.categoryId || categories[0]?.id || 'watches');
+  const [categoryId, setCategoryId] = useState(item?.categoryId || categories[0]?.id || '');
   const [descriptionAr, setDescriptionAr] = useState(item?.descriptionAr || '');
   const [descriptionEn, setDescriptionEn] = useState(item?.descriptionEn || '');
   const [price, setPrice] = useState(String(item?.price ?? ''));
@@ -277,6 +277,11 @@ export function ItemEditorModal({ item, categories, onClose, onSaved }: ItemEdit
               className="w-full h-11 px-3 text-sm outline-none"
               style={inputStyle}
             >
+              {categories.length === 0 && (
+                <option value="">
+                  {locale === 'ar' ? 'أنشئ قسماً أولاً' : 'Create a category first'}
+                </option>
+              )}
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {locale === 'ar' ? c.nameAr : c.nameEn}

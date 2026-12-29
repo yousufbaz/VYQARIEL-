@@ -34,10 +34,12 @@ export function AdminDashboardClient() {
   const [editingItem, setEditingItem] = useState<Item | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [authError, setAuthError] = useState('');
+  const [dataError, setDataError] = useState('');
 
   const refreshAll = useCallback(async () => {
     if (!isAdmin) return;
     setLoading(true);
+    setDataError('');
     try {
       const [cats, allItems, allReviews, allMessages] = await Promise.all([
         fetchAllCategoriesAdmin(),
@@ -49,10 +51,12 @@ export function AdminDashboardClient() {
       setItems(allItems);
       setReviews(allReviews);
       setMessages(allMessages);
+    } catch {
+      setDataError(t.error.generic);
     } finally {
       setLoading(false);
     }
-  }, [isAdmin]);
+  }, [isAdmin, t.error.generic]);
 
   useEffect(() => {
     if (!authReady || !isAdmin) return;
@@ -70,11 +74,13 @@ export function AdminDashboardClient() {
         setReviews(allReviews);
         setMessages(allMessages);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setDataError(t.error.generic);
+      });
     return () => {
       active = false;
     };
-  }, [authReady, isAdmin]);
+  }, [authReady, isAdmin, t.error.generic]);
 
   const handleSignIn = async () => {
     setAuthError('');
@@ -251,6 +257,15 @@ export function AdminDashboardClient() {
       </div>
 
       {/* Active Tab Content */}
+      {dataError && (
+        <p
+          role="alert"
+          className="text-xs py-3 px-4"
+          style={{ border: '1px solid var(--status-err)', color: 'var(--status-err)' }}
+        >
+          {dataError}
+        </p>
+      )}
       {loading && items.length === 0 && categories.length === 0 ? (
         <div className="h-48 animate-pulse" style={{ backgroundColor: 'var(--bg-elevated)' }} />
       ) : tab === 'items' ? (

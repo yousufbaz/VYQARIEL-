@@ -1,11 +1,18 @@
 export const BRAND_NAME = 'VYQARIEL';
 
-// Replace this email if you ever transfer admin access to a different Google account.
-// Keep it in sync with firestore.rules.
+// Keep in sync with firestore.rules.
 export const ADMIN_EMAIL = 'xblack160@gmail.com';
 
 export const WHATSAPP_NUMBER_RAW = '201035042017';
 export const WHATSAPP_NUMBER_DISPLAY = '+20 103 504 2017';
+
+export function getSiteUrl(): string {
+  const configured = process.env.APP_URL || process.env.NEXT_PUBLIC_SITE_URL;
+  if (configured && /^https?:\/\//.test(configured)) {
+    return configured.replace(/\/+$/, '');
+  }
+  return 'http://localhost:3000';
+}
 
 export const MAX_PHOTO_BINARY_BYTES = 480 * 1024; // Strictly under 500 KB
 export const MAX_PHOTO_DIMENSION = 1600;
@@ -66,7 +73,7 @@ export const INITIAL_CATEGORIES = [
   },
 ];
 
-// Blueprint validation constants — keep strictly synced with firebase-blueprint.json & firestore.rules
+// Validation bounds — keep in sync with firestore.rules
 export const LIMITS = {
   categorySlugMax: 64,
   categoryNameMax: 80,

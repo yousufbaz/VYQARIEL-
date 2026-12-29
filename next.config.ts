@@ -13,7 +13,6 @@ const nextConfig: NextConfig = {
     remotePatterns: [],
   },
   output: 'standalone',
-  transpilePackages: ['motion'],
   webpack: (config, { dev }) => {
     if (dev && process.env.DISABLE_HMR === 'true') {
       config.watchOptions = {

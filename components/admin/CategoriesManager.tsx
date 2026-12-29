@@ -7,6 +7,7 @@ import { COVER_KEYS, LIMITS, sanitizeSlug, type CoverKey } from '@/lib/constants
 import {
   createCategory,
   deleteCategory,
+  deletePhotoDoc,
   seedInitialCategories,
   updateCategory,
   uploadPhotoDoc,
@@ -144,8 +145,11 @@ export function CategoriesManager({ categories, onRefresh }: CategoriesManagerPr
     onRefresh();
   };
 
-  const handleDelete = async (id: string) => {
-    await deleteCategory(id);
+  const handleDelete = async (cat: Category) => {
+    if (cat.coverPhotoId) {
+      await deletePhotoDoc(cat.coverPhotoId).catch(() => {});
+    }
+    await deleteCategory(cat.id);
     setConfirmDeleteId(null);
     onRefresh();
   };
@@ -362,7 +366,7 @@ export function CategoriesManager({ categories, onRefresh }: CategoriesManagerPr
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => handleDelete(cat.id)}
+                      onClick={() => handleDelete(cat)}
                       className="px-2.5 py-1 text-xs cursor-pointer"
                       style={{ backgroundColor: 'var(--status-err)', color: '#fff' }}
                     >

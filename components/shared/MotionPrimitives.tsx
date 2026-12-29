@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useApp } from '@/components/providers/AppProvider';
 
 let registered = false;
 
@@ -104,12 +106,15 @@ export function useScrollReveal<T extends HTMLElement>() {
  */
 export function ScrollProgressBar() {
   const barRef = useRef<HTMLDivElement | null>(null);
+  const pathname = usePathname();
+  const { dir } = useApp();
 
   useEffect(() => {
     const bar = barRef.current;
     if (!bar || reducedMotion()) return;
     ensureScrollTrigger();
 
+    gsap.set(bar, { scaleX: 0 });
     const tween = gsap.to(bar, {
       scaleX: 1,
       ease: 'none',
@@ -118,20 +123,26 @@ export function ScrollProgressBar() {
         start: 'top top',
         end: 'bottom bottom',
         scrub: 0.25,
+        invalidateOnRefresh: true,
       },
     });
 
+    const timer = window.setTimeout(() => ScrollTrigger.refresh(), 120);
+
     return () => {
+      window.clearTimeout(timer);
       tween.scrollTrigger?.kill();
       tween.kill();
     };
-  }, []);
+  }, [pathname]);
 
   return (
     <div
       ref={barRef}
       aria-hidden="true"
-      className="fixed top-0 inset-x-0 h-[2px] z-[60] pointer-events-none origin-left"
+      className={`fixed top-0 inset-x-0 h-[2px] z-[60] pointer-events-none ${
+        dir === 'rtl' ? 'origin-right' : 'origin-left'
+      }`}
       style={{
         transform: 'scaleX(0)',
         background: 'linear-gradient(90deg, rgba(201,174,114,0.35), var(--gold), rgba(242,226,184,0.85))',

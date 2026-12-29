@@ -67,11 +67,13 @@ export function ItemReviewsSection({
     };
   }, [itemId]);
 
-  const count = reviews.length || initialCount || 0;
+  const count = loading ? initialCount || 0 : reviews.length;
   const avg =
     reviews.length > 0
       ? Math.round((reviews.reduce((s, r) => s + r.rating, 0) / reviews.length) * 10) / 10
-      : initialAvg || 0;
+      : loading
+        ? initialAvg || 0
+        : 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

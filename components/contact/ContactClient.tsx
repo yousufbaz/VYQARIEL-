@@ -14,12 +14,24 @@ export function ContactClient() {
   const [phone, setPhone] = useState('');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const [openedAt] = useState(() => Date.now());
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFeedback(null);
+
+    if (honeypot.trim().length > 0) {
+      setFeedback({ type: 'ok', text: t.contact.success });
+      return;
+    }
+
+    if (Date.now() - openedAt < 2000) {
+      setFeedback({ type: 'err', text: t.contact.error });
+      return;
+    }
 
     if (
       name.trim().length < LIMITS.messageNameMin ||
@@ -103,6 +115,18 @@ export function ContactClient() {
           <h2 className="font-display text-3xl" style={{ color: 'var(--fg)' }}>
             {t.contact.formTitle}
           </h2>
+
+          <div className="hidden" aria-hidden="true">
+            <label htmlFor="c-website">Website</label>
+            <input
+              id="c-website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+            />
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">

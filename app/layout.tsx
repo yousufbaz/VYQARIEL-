@@ -10,6 +10,7 @@ import { AppProvider } from '@/components/providers/AppProvider';
 import { ErrorBoundary } from '@/components/providers/ErrorBoundary';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { getSiteUrl } from '@/lib/constants';
 
 const amiri = Amiri({
   subsets: ['arabic', 'latin'],
@@ -39,7 +40,7 @@ const jakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
-const siteUrl = process.env.APP_URL || 'https://vyqariel.example.com';
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

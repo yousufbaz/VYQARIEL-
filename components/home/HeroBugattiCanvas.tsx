@@ -147,6 +147,7 @@ export function HeroBugattiCanvas() {
     }));
 
     let rafId = 0;
+    let resizeRafId = 0;
     let width = 0;
     let height = 0;
     let loaded = false;
@@ -157,11 +158,17 @@ export function HeroBugattiCanvas() {
       const parent = canvas.parentElement;
       if (!parent) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = parent.clientWidth;
-      height = parent.clientHeight;
-      canvas.width = Math.max(1, Math.floor(width * dpr));
-      canvas.height = Math.max(1, Math.floor(height * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const nextW = parent.clientWidth;
+      const nextH = parent.clientHeight;
+      const bufferW = Math.max(1, Math.floor(nextW * dpr));
+      const bufferH = Math.max(1, Math.floor(nextH * dpr));
+      width = nextW;
+      height = nextH;
+      if (canvas.width !== bufferW || canvas.height !== bufferH) {
+        canvas.width = bufferW;
+        canvas.height = bufferH;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
     };
 
     const drawFrame = (timestamp: number) => {
@@ -174,9 +181,8 @@ export function HeroBugattiCanvas() {
         wheelAngle -= dt * 2.85;
       }
 
-      // Smooth counter-clockwise orbital glide conveying calm speed & power
-      const orbitAngle = reduced ? 0 : -timestamp * 0.00055;
-      const baseScale = 1.055 + (reduced ? 0 : Math.sin(timestamp * 0.00055) * 0.012);
+      // Keep the hypercar solidly planted on the road (no floating/wobbling photo)
+      const baseScale = 1.02 + (reduced ? 0 : Math.sin(timestamp * 0.00025) * 0.006);
       const imgAspect = img.naturalWidth / img.naturalHeight;
       const viewAspect = width / height;
 
@@ -190,10 +196,8 @@ export function HeroBugattiCanvas() {
         dw = dh * imgAspect;
       }
 
-      const glideX = reduced ? 0 : Math.cos(orbitAngle) * 10;
-      const glideY = reduced ? 0 : Math.sin(orbitAngle) * 4.5 + Math.sin(timestamp * 0.009) * 0.35;
-      const dx = (width - dw) / 2 + glideX;
-      const dy = (height - dh) / 2 + glideY;
+      const dx = (width - dw) / 2;
+      const dy = (height - dh) / 2;
 
       ctx.clearRect(0, 0, width, height);
       ctx.drawImage(img, dx, dy, dw, dh);
@@ -293,13 +297,18 @@ export function HeroBugattiCanvas() {
     };
 
     const ro = new ResizeObserver(() => {
-      resize();
-      if (reduced) drawFrame(0);
+      if (resizeRafId) window.cancelAnimationFrame(resizeRafId);
+      resizeRafId = window.requestAnimationFrame(() => {
+        resizeRafId = 0;
+        resize();
+        if (reduced) drawFrame(0);
+      });
     });
     if (canvas.parentElement) ro.observe(canvas.parentElement);
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      if (resizeRafId) window.cancelAnimationFrame(resizeRafId);
       ro.disconnect();
     };
   }, []);
@@ -308,7 +317,7 @@ export function HeroBugattiCanvas() {
     <canvas
       ref={canvasRef}
       aria-label="سيارة خارقة بعجلات دوارة ومشهد سرعة داخل نفق معماري"
-      className="w-full h-full block"
+      className="absolute inset-0 w-full h-full block"
     />
   );
 }
